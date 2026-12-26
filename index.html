@@ -406,7 +406,35 @@
   React.useEffect(() => {
     try {
       const draft = JSON.parse(localStorage.getItem('imi-current-document-draft') || 'null');
-      if (draft && window.confirm('偵測到上次未完成的教材，是否恢復？取消將開始新教材。')) {
+      let keepExistingDraft = false;
+      // 只處理智慧大腦明確送來的一次性交接；一般直接開啟時維持原有草稿流程。
+      const handoffUrl = new URL(window.location.href);
+      const handoffId = handoffUrl.searchParams.get('handoff');
+      if (handoffId !== null) {
+        let incoming = null;
+        const validId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(handoffId);
+        const storageKey = validId ? 'tbcl-pdf-handoff:' + handoffId : null;
+        try {
+          if (storageKey) incoming = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        } catch {}
+        const valid = incoming && incoming.version === 1 && incoming.source === 'tbcl-brain-studio' &&
+          typeof incoming.markdown === 'string' && incoming.markdown.trim().length > 0;
+        const accept = valid && (!draft || window.confirm('目前有未完成的 PDF 教材。是否接收智慧大腦的新教材？取消將保留原草稿。'));
+        if (storageKey) {
+          try { localStorage.removeItem(storageKey); } catch {}
+        }
+        handoffUrl.searchParams.delete('handoff');
+        try { window.history.replaceState(window.history.state, '', handoffUrl.pathname + handoffUrl.search + handoffUrl.hash); } catch {}
+        if (accept) {
+          setRawInput(incoming.markdown);
+          setCurrentStep(1);
+          setDraftReady(true);
+          return;
+        }
+        if (!valid) setError('未收到這次的教材內容，請回智慧大腦重新點擊「送往 PDF 編輯」。');
+        keepExistingDraft = !!draft;
+      }
+      if (draft && (keepExistingDraft || window.confirm('偵測到上次未完成的教材，是否恢復？取消將開始新教材。'))) {
         if (typeof draft.rawInput==='string') setRawInput(draft.rawInput);
         if (draft.parsedData) setParsedData(draft.parsedData);
         if (draft.finalPreviewData) setFinalPreviewData(draft.finalPreviewData);
