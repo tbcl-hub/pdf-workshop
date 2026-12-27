@@ -77,7 +77,7 @@
       if (!bop) return '';
       return tone===5?'˙'+bop:bop+({1:'',2:'ˊ',3:'ˇ',4:'ˋ'}[tone]||'');
     };
-    // Official MOE dictionary remains read-only; IMI teaching defaults are independent.
+
     const MOE_WORDS = window.IMI_MOE_DICTIONARY?.words || {};
     const MOE_TEACHING_WORDS = Object.freeze({
       '怎麼樣':'zěn me yàng','一个':'yí ge','一個':'yí ge',
@@ -143,7 +143,7 @@
             sequence.splice(segment.start,selected.length,...selected);
           }
         }
-        // IMI quantity-classifier teaching preference; never change fixed words such as 個人.
+
         for(let i=0;i<sequence.length;i++){
           if(chars[i]==='嗎'||chars[i]==='吗')sequence[i]='ma';
           if((chars[i]==='個'||chars[i]==='个') && i>0 && /[一二三四五六七八九十百千兩两幾几這这那哪每上下]/.test(chars[i-1])){
@@ -841,7 +841,7 @@
 };
 
       return (
-        <div className={`min-h-screen bg-[#FFF6E9] font-sans text-slate-800 ${currentStep===4?'imi-step4-shell':''}`}>
+        <div className={`min-h-screen bg-[#FFF6E9] font-sans text-slate-800 ${currentStep===4?'tbcl-pdf-step4-shell':''}`}>
           <header className={`bg-white/95 backdrop-blur-xl shadow-[0_4px_32px_rgba(0,0,0,0.04)] sticky top-0 z-[60] rounded-b-[32px] mx-4 mt-0 border border-white/50 print:hidden ${currentStep===4?'mb-2':'mb-6'}`}>
             <div className={`max-w-6xl mx-auto px-6 ${currentStep===4?'py-2 gap-2':'py-6 gap-5'} flex flex-col items-center`}>
               <div className="flex items-center gap-5">
@@ -875,7 +875,7 @@
             </div>
           )}
 
-          <main className={`max-w-6xl mx-auto px-4 py-4 print:max-w-none print:px-0 print:py-0 print:pb-0 ${currentStep===4?'imi-step4-main':'pb-24'}`}>
+          <main className={`max-w-6xl mx-auto px-4 py-4 print:max-w-none print:px-0 print:py-0 print:pb-0 ${currentStep===4?'tbcl-pdf-step4-main':'pb-24'}`}>
             {currentStep === 1 && <Step1Input rawInput={rawInput} setRawInput={setRawInput} selectedFiles={selectedFiles} setSelectedFiles={setSelectedFiles} handleAnalyze={handleAnalyze} isAnalyzing={isAnalyzing} customApiKey={customApiKey} setCustomApiKey={setCustomApiKey} />}
             {currentStep === 2 && <Step2Editor data={parsedData} setData={setParsedData} onNext={() => setCurrentStep(3)} onPrev={() => setCurrentStep(1)} renderMistake={renderMistake} autoLink={autoLinkChunks} />}
           {currentStep === 3 && <Step3Settings settings={exportSettings} setSettings={setExportSettings} onNext={handleGeneratePreview} onPrev={() => setCurrentStep(2)} isGenerating={isGeneratingPreview} customApiKey={customApiKey} setCustomApiKey={setCustomApiKey} />}
@@ -1627,10 +1627,10 @@
                 <div className="space-y-4"><label className="text-base font-black text-slate-500 ml-1">目標語言</label>
                     <div className="relative" ref={languageMenuRef}>
                       <div className="flex items-center rounded-2xl border-2 border-slate-100 bg-[#f8fafc] shadow-inner focus-within:border-[#56D0A0]">
-                        <input ref={languageInputRef} type="text" role="combobox" aria-expanded={languageFocused} aria-controls="imi-language-options" aria-autocomplete="none" className="min-w-0 flex-1 p-5 bg-transparent outline-none font-bold text-xl text-slate-700" value={settings.translationLanguage} onFocus={() => {if(!languageEditing&&!languageFocused){previousLanguageRef.current=settings.translationLanguage;updateSetting('translationLanguage','');setLanguageEditing(true);}}} onBlur={(e) => {if(languageEditing)confirmLanguage(e.target.value);}} onKeyDown={(e)=>{if(e.nativeEvent.isComposing||e.keyCode===229)return;if(e.key==='Escape'){confirmLanguage(previousLanguageRef.current);e.currentTarget.blur();}if(e.key==='Enter'){e.preventDefault();confirmLanguage(e.currentTarget.value);e.currentTarget.blur();}}} onChange={(e) => updateSetting('translationLanguage',e.target.value)} placeholder="直接輸入語言，例如：泰文" aria-label="目標語言文字區，點擊清空後輸入，Enter 確認" />
+                        <input ref={languageInputRef} type="text" role="combobox" aria-expanded={languageFocused} aria-controls="tbcl-pdf-language-options" aria-autocomplete="none" className="min-w-0 flex-1 p-5 bg-transparent outline-none font-bold text-xl text-slate-700" value={settings.translationLanguage} onFocus={() => {if(!languageEditing&&!languageFocused){previousLanguageRef.current=settings.translationLanguage;updateSetting('translationLanguage','');setLanguageEditing(true);}}} onBlur={(e) => {if(languageEditing)confirmLanguage(e.target.value);}} onKeyDown={(e)=>{if(e.nativeEvent.isComposing||e.keyCode===229)return;if(e.key==='Escape'){confirmLanguage(previousLanguageRef.current);e.currentTarget.blur();}if(e.key==='Enter'){e.preventDefault();confirmLanguage(e.currentTarget.value);e.currentTarget.blur();}}} onChange={(e) => updateSetting('translationLanguage',e.target.value)} placeholder="直接輸入語言，例如：泰文" aria-label="目標語言文字區，點擊清空後輸入，Enter 確認" />
                         <button type="button" aria-label="展開或收合語言清單" aria-expanded={languageFocused} onMouseDown={e=>e.preventDefault()} onClick={()=>{if(!languageFocused){if(languageEditing&&!settings.translationLanguage)updateSetting('translationLanguage',previousLanguageRef.current);setLanguageEditing(false);}setLanguageFocused(v=>!v);setLanguageHighlight(0);}} className="px-4 text-slate-500 hover:text-[#34A879] text-xl">⌄</button>
                       </div>
-                      {languageFocused && <div id="imi-language-options" role="listbox" className="absolute z-40 top-full left-0 right-0 mt-2 max-h-64 overflow-y-auto rounded-2xl border-2 border-[#56D0A0]/60 bg-white p-2 shadow-xl custom-scrollbar">
+                      {languageFocused && <div id="tbcl-pdf-language-options" role="listbox" className="absolute z-40 top-full left-0 right-0 mt-2 max-h-64 overflow-y-auto rounded-2xl border-2 border-[#56D0A0]/60 bg-white p-2 shadow-xl custom-scrollbar">
                         {allLanguages.map((name,i)=><button type="button" role="option" aria-selected={name===settings.translationLanguage} key={name} onMouseDown={e=>e.preventDefault()} onClick={()=>{confirmLanguage(name);}} className={`w-full text-left rounded-xl px-4 py-3 font-bold transition-colors ${name===settings.translationLanguage?'bg-[#EAFBF4] text-[#1B6B47]':'text-slate-700 hover:bg-[#EAFBF4]'}`}>{name}</button>)}
                       </div>}
                     </div>
@@ -1834,7 +1834,7 @@ function Step4Preview({ onReset, data, settings, onPrev, setData, layoutTitleSiz
       const [kwStr, vbStr, grStr] = getLegendTranslations(settings.translationLanguage);
 
       const handleDownload = () => { 
-        const printArea = document.getElementById('imi-print-area');
+        const printArea = document.getElementById('tbcl-pdf-print-area');
         if (!printArea) return;
 
         const customStyles = `
@@ -1868,7 +1868,7 @@ function Step4Preview({ onReset, data, settings, onPrev, setData, layoutTitleSiz
               box-sizing: border-box !important;
               padding-top: 0px !important;
           }
-          #imi-print-area { 
+          #tbcl-pdf-print-area { 
               padding: 0 5mm !important; 
               margin: 0 !important;
               border: none !important; 
@@ -2263,7 +2263,7 @@ const savePhonetic = () => {
 
       return (
         <EditPhoneticContext.Provider value={handleWordClick}>
-        <div className="space-y-8 imi-preview-workspace animate-in fade-in slide-in-from-bottom-8 duration-700 print:bg-white print:p-0">
+        <div className="space-y-8 tbcl-pdf-preview-workspace animate-in fade-in slide-in-from-bottom-8 duration-700 print:bg-white print:p-0">
           
           <style>{`
             :root {
@@ -2419,7 +2419,7 @@ const savePhonetic = () => {
                     padding: 0; background-color: white; margin: 0; 
                 }
                 .print-wrapper { max-width: 100%; width: 100%; padding-top: 0px !important; }
-                #imi-print-area { 
+                #tbcl-pdf-print-area { 
                     padding: 0 10mm !important; 
                     margin: 0 !important;
                     border: none !important; 
@@ -2510,36 +2510,36 @@ const savePhonetic = () => {
             }
             /* 只在生成教材桌面階段鎖定外層頁面；右側 PDF 是唯一主要捲動區。 */
             @media screen and (min-width: 1180px) {
-              .imi-step4-shell { height:100dvh; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
-              .imi-step4-shell > header { flex:0 0 auto; }
-              .imi-step4-main { flex:1 1 auto; min-height:0; max-width:100%; width:100%; padding-top:4px; padding-bottom:8px; overflow:hidden; }
-              .imi-preview-workspace { display:grid; grid-template-columns:300px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); align-items:stretch; gap:10px 16px; height:100%; min-height:0; overflow:hidden; }
-              .imi-preview-workspace > style { display:none; }
-              .imi-preview-controls { grid-column:1; grid-row:1 / span 2; display:flex; flex-direction:column; position:relative !important; top:auto; width:100% !important; max-height:100%; min-height:0; overflow:hidden; margin:0 !important; z-index:2; align-self:stretch; padding:14px; }
-              .imi-preview-controls > .grid { grid-template-columns:minmax(0,1fr); align-content:start; flex:1 1 auto; min-height:0; }
-              .imi-preview-controls > .imi-preview-actions { flex:0 0 auto; margin-top:auto; }
-              .imi-preview-tabs { grid-column:2; grid-row:1; width:100% !important; margin:0 !important; }
-              #imi-print-area { grid-column:2; grid-row:2; max-width:100%; height:100%; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-gutter:stable; }
+              .tbcl-pdf-step4-shell { height:100dvh; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+              .tbcl-pdf-step4-shell > header { flex:0 0 auto; }
+              .tbcl-pdf-step4-main { flex:1 1 auto; min-height:0; max-width:100%; width:100%; padding-top:4px; padding-bottom:8px; overflow:hidden; }
+              .tbcl-pdf-preview-workspace { display:grid; grid-template-columns:300px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); align-items:stretch; gap:10px 16px; height:100%; min-height:0; overflow:hidden; }
+              .tbcl-pdf-preview-workspace > style { display:none; }
+              .tbcl-pdf-preview-controls { grid-column:1; grid-row:1 / span 2; display:flex; flex-direction:column; position:relative !important; top:auto; width:100% !important; max-height:100%; min-height:0; overflow:hidden; margin:0 !important; z-index:2; align-self:stretch; padding:14px; }
+              .tbcl-pdf-preview-controls > .grid { grid-template-columns:minmax(0,1fr); align-content:start; flex:1 1 auto; min-height:0; }
+              .tbcl-pdf-preview-controls > .tbcl-pdf-preview-actions { flex:0 0 auto; margin-top:auto; }
+              .tbcl-pdf-preview-tabs { grid-column:2; grid-row:1; width:100% !important; margin:0 !important; }
+              #tbcl-pdf-print-area { grid-column:2; grid-row:2; max-width:100%; height:100%; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-gutter:stable; }
               /* 極矮視窗的可操作性後備：不裁切設定項目。 */
-              @media (max-height:680px) { .imi-preview-controls > .grid { overflow-y:auto; } }
+              @media (max-height:680px) { .tbcl-pdf-preview-controls > .grid { overflow-y:auto; } }
             }
             @media screen {
               .eastern-border-layer { display:none !important; }
             }
             /* 只有 PDF 主標題使用動態緊湊間距；其他模組原有注音及聲調位置不變。 */
-            .purple-header .imi-lesson-title { line-height:1.12 !important; }
+            .purple-header .tbcl-pdf-lesson-title { line-height:1.12 !important; }
             .purple-header .hz-wrapper { margin:0 2px 2px 2px !important; break-inside:avoid; }
             .purple-header .char-unit { padding-right:calc(var(--hz-size,24px) * .19); }
             .purple-header .word-container { overflow-wrap:normal; }
             .purple-header .res-py { margin-top:2px !important; }
             @media print {
-              .imi-module-new-page { break-before: page !important; page-break-before: always !important; }
-              .imi-preview-workspace { display:block !important; height:auto !important; overflow:visible !important; }
-              #imi-print-area { height:auto !important; overflow:visible !important; }
+              .tbcl-pdf-module-new-page { break-before: page !important; page-break-before: always !important; }
+              .tbcl-pdf-preview-workspace { display:block !important; height:auto !important; overflow:visible !important; }
+              #tbcl-pdf-print-area { height:auto !important; overflow:visible !important; }
             }
           `}</style>
 {/* === 所見即所得：智慧排版指揮中心 (美感升級 2x2 網格版) === */}
-<div className="imi-preview-controls print:hidden w-[210mm] max-w-full mx-auto bg-slate-100/50 p-5 rounded-[24px] mb-6 border-2 border-slate-200 shadow-sm mt-8 relative z-50">
+<div className="tbcl-pdf-preview-controls print:hidden w-[210mm] max-w-full mx-auto bg-slate-100/50 p-5 rounded-[24px] mb-6 border-2 border-slate-200 shadow-sm mt-8 relative z-50">
   <h4 className="font-black text-slate-700 text-base flex items-center gap-2 mb-4 px-1">
     <span className="text-emerald-500">🎛️</span> 版面微調控制台
   </h4>
@@ -2631,7 +2631,7 @@ const savePhonetic = () => {
             </div>
     
   </div>
-  <div className="imi-preview-actions mt-5 pt-4 border-t-2 border-dashed border-slate-200 space-y-3 bg-slate-100/50">
+  <div className="tbcl-pdf-preview-actions mt-5 pt-4 border-t-2 border-dashed border-slate-200 space-y-3 bg-slate-100/50">
     <button type="button" onClick={()=>window.print()} className="w-full flex justify-center items-center gap-2 rounded-2xl bg-[#FF9B82] text-white font-black text-base py-4 shadow-[0_5px_0_0_#E2755D] hover:translate-y-0.5 transition-transform"><Download size={20}/>列印 / 下載 PDF</button>
     <div className="grid grid-cols-2 gap-2">
       <button type="button" onClick={()=>onPrev?.()} className="rounded-xl bg-white border border-slate-200 px-2 py-3 text-slate-600 font-bold text-sm hover:bg-slate-50">返回設定</button>
@@ -2640,7 +2640,7 @@ const savePhonetic = () => {
   </div>
 </div>
         {/* 🌟 [新增] 方案 B：螢幕專用模組導覽列 (列印時隱藏) */}
-        <div className="imi-preview-tabs print:hidden w-[210mm] max-w-full mx-auto mb-3 flex flex-wrap items-center justify-center gap-2 pb-1">
+        <div className="tbcl-pdf-preview-tabs print:hidden w-[210mm] max-w-full mx-auto mb-3 flex flex-wrap items-center justify-center gap-2 pb-1">
           {[
             { id: 'coreText', label: '📖 核心課文', color: 'bg-slate-700', activeBg: 'bg-slate-700 text-white shadow-lg shadow-slate-700/30', inactiveBg: 'bg-white text-slate-500 hover:bg-slate-100 border-2 border-slate-200' },
             { id: 'vocab', label: '📝 核心生詞', color: 'bg-[#48C0A3]', activeBg: 'bg-[#48C0A3] text-white shadow-lg shadow-[#48C0A3]/30', inactiveBg: 'bg-white text-slate-500 hover:bg-[#EAFBF4] border-2 border-slate-200' },
@@ -2650,7 +2650,7 @@ const savePhonetic = () => {
           ].filter(module=>hasContent[module.id]).map(module => (
             <button
               key={module.id}
-              onClick={() => {setActiveModule(module.id);document.getElementById('imi-print-area')?.scrollTo({top:0,behavior:'instant'});}}
+              onClick={() => {setActiveModule(module.id);document.getElementById('tbcl-pdf-print-area')?.scrollTo({top:0,behavior:'instant'});}}
               className={`whitespace-nowrap px-6 py-3 rounded-2xl font-black text-lg transition-all duration-300 ${activeModule === module.id ? module.activeBg : module.inactiveBg}`}
             >
               {module.label}
@@ -2658,7 +2658,7 @@ const savePhonetic = () => {
           ))}
         </div>
 
-     <div id="imi-print-area" className="bg-white shadow-[0_8px_0_0_#F0E5D8,0_16px_32px_rgba(0,0,0,0.04)] w-[210mm] max-w-full mx-auto rounded-[40px] relative print:shadow-none print:border-none print:w-full print:rounded-none pb-[60px] print:pb-0" style={{ padding: '8mm', boxSizing: 'border-box', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact', '--hz-size': `${layoutContentSize}px` }}>
+     <div id="tbcl-pdf-print-area" className="bg-white shadow-[0_8px_0_0_#F0E5D8,0_16px_32px_rgba(0,0,0,0.04)] w-[210mm] max-w-full mx-auto rounded-[40px] relative print:shadow-none print:border-none print:w-full print:rounded-none pb-[60px] print:pb-0" style={{ padding: '8mm', boxSizing: 'border-box', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact', '--hz-size': `${layoutContentSize}px` }}>
             <div className="eastern-border-layer absolute inset-3 pointer-events-none" style={{ zIndex: 10 }}>
               
               {/* 📍 新增：品牌名稱浮水印 (絕對定位，強制不換行，純黑 12px) */}
@@ -2760,7 +2760,7 @@ const savePhonetic = () => {
                                   <img src={settings.logoUrl} alt="教材標誌" className="w-[85%] h-[85%] object-contain drop-shadow-sm" />
                                 </div>
                               )}
-                          <h1 className="imi-lesson-title flex-1 min-w-0 font-black tracking-tight text-white" style={{ fontSize: `${Math.max(18,Math.min(Number(layoutTitleSize)+8,Math.round((Number(layoutTitleSize)+8)*Math.min(1,18/Math.max(18,Array.from(settings.themeTitle||'').length))))) }px`, lineHeight: '1.12', overflowWrap:'normal', '--hz-size': `${Math.max(18,Math.min(Number(layoutTitleSize)+8,Math.round((Number(layoutTitleSize)+8)*Math.min(1,18/Math.max(18,Array.from(settings.themeTitle||'').length))))) }px` }}>
+                          <h1 className="tbcl-pdf-lesson-title flex-1 min-w-0 font-black tracking-tight text-white" style={{ fontSize: `${Math.max(18,Math.min(Number(layoutTitleSize)+8,Math.round((Number(layoutTitleSize)+8)*Math.min(1,18/Math.max(18,Array.from(settings.themeTitle||'').length))))) }px`, lineHeight: '1.12', overflowWrap:'normal', '--hz-size': `${Math.max(18,Math.min(Number(layoutTitleSize)+8,Math.round((Number(layoutTitleSize)+8)*Math.min(1,18/Math.max(18,Array.from(settings.themeTitle||'').length))))) }px` }}>
                              <style>{`.purple-header .hz-font, .purple-header .punc-text, .purple-header .z-char, .purple-header .tone-side, .purple-header .tone-top, .purple-header .res-py { color: #FFFFFF !important; }`}</style>
                              <InlineRubyText className="text-white" text={settings.themeTitle || '課後複習講義'} settings={settings} vocabList={data.vocabList} coreTextChunks={data.coreTextChunks} coreGrammar={data.coreGrammar} grammarRules={data.grammarRules} sentencePinyin={data.themeTitlePinyin || ''} sentenceZhuyin={data.themeTitleZhuyin || ''} sentenceEditPayload={{ type: 'theme_title', id: 'title', text: settings.themeTitle || '課後複習講義', pinyin: data.themeTitlePinyin || '', zhuyin: data.themeTitleZhuyin || '' }} phoneticOverride={phoneticOverride} />
                            </h1>
@@ -2886,7 +2886,7 @@ const savePhonetic = () => {
     </section>
                           {/* 模組換頁由列印規則負責；不插入橫向分隔線。 */}
 
-                         <section className={`${hasContent.vocab ? (activeModule === 'vocab' ? 'block' : 'hidden') : 'hidden'} ${hasContent.vocab ? 'print:block' : 'print:hidden'} ${firstVisibleModule!=='vocab'?'imi-module-new-page':''}`}>
+                         <section className={`${hasContent.vocab ? (activeModule === 'vocab' ? 'block' : 'hidden') : 'hidden'} ${hasContent.vocab ? 'print:block' : 'print:hidden'} ${firstVisibleModule!=='vocab'?'tbcl-pdf-module-new-page':''}`}>
                        <SectionHeader title={getTranslatedModuleTitle("📝 核心生詞", settings.translationLanguage)} color="#38A385" border="#48C0A3" layoutSpacing={layoutSpacing} layoutTitleSize={layoutTitleSize}>
   <div className="flex items-center justify-end ml-auto gap-3 font-bold text-slate-500 tracking-wider whitespace-nowrap mb-1" style={{ fontSize: `${layoutLegendSize}px` }}>
     <span className="flex items-center gap-1.5"><span className="rounded-full shrink-0 shadow-sm" style={{ width: `${layoutLegendSize}px`, height: `${layoutLegendSize}px`, backgroundColor: '#FFCD57', WebkitPrintColorAdjust: 'exact' }}></span>{kwStr}</span>
@@ -2939,7 +2939,7 @@ const savePhonetic = () => {
                           {/* 空模組不佔頁；下個有效模組自行換頁。 */}
 
                           {(data.coreGrammar || []).length > 0 && (
-                         <section className={`${hasContent.coreGrammar ? (activeModule === 'coreGrammar' ? 'block' : 'hidden') : 'hidden'} ${hasContent.coreGrammar ? 'print:block' : 'print:hidden'} ${firstVisibleModule!=='coreGrammar'?'imi-module-new-page':''}`}>
+                         <section className={`${hasContent.coreGrammar ? (activeModule === 'coreGrammar' ? 'block' : 'hidden') : 'hidden'} ${hasContent.coreGrammar ? 'print:block' : 'print:hidden'} ${firstVisibleModule!=='coreGrammar'?'tbcl-pdf-module-new-page':''}`}>
                               <div className="flex flex-wrap items-end justify-between gap-4 w-full border-b-[3px] pb-2 mb-8" style={{ borderColor: '#FFEE99', WebkitPrintColorAdjust: 'exact' }}>
             <div className="shrink-0">
               <SectionHeader title={getTranslatedModuleTitle("📙 核心語法", settings.translationLanguage)} color="#D4A017" border="none" layoutSpacing={layoutSpacing} layoutTitleSize={layoutTitleSize} />
@@ -3058,7 +3058,7 @@ const savePhonetic = () => {
                           {/* 情境對話從新列印頁面開始。 */}
 
                           {(data.dialogues || []).length > 0 && (
-                            <section className={`${hasContent.dialogue ? (activeModule === 'dialogue' ? 'block' : 'hidden') : 'hidden'} ${hasContent.dialogue ? 'print:block' : 'print:hidden'} ${firstVisibleModule!=='dialogue'?'imi-module-new-page':''}`}>
+                            <section className={`${hasContent.dialogue ? (activeModule === 'dialogue' ? 'block' : 'hidden') : 'hidden'} ${hasContent.dialogue ? 'print:block' : 'print:hidden'} ${firstVisibleModule!=='dialogue'?'tbcl-pdf-module-new-page':''}`}>
                              <div className="flex flex-wrap items-end justify-between gap-4 w-full border-b-[3px] pb-2 mb-8" style={{ borderColor: '#7A7387', WebkitPrintColorAdjust: 'exact' }}>
             <div className="shrink-0">
               <SectionHeader title={getTranslatedModuleTitle("💬 情境對話", settings.translationLanguage)} color="#615A6B" border="none" layoutSpacing={layoutSpacing} layoutTitleSize={layoutTitleSize} />
@@ -3125,7 +3125,7 @@ const savePhonetic = () => {
 {/* 不輸出分隔線；語法診斷室獨立起頁。 */}
 
 {((data.grammarRules || []).length > 0) && (
-  <section className={`${hasContent.grammarDiagnose ? (activeModule === 'grammarDiagnose' ? 'block' : 'hidden') : 'hidden'} ${hasContent.grammarDiagnose ? 'print:block' : 'print:hidden'} ${firstVisibleModule!=='grammarDiagnose'?'imi-module-new-page':''}`}>
+  <section className={`${hasContent.grammarDiagnose ? (activeModule === 'grammarDiagnose' ? 'block' : 'hidden') : 'hidden'} ${hasContent.grammarDiagnose ? 'print:block' : 'print:hidden'} ${firstVisibleModule!=='grammarDiagnose'?'tbcl-pdf-module-new-page':''}`}>
    <div className="flex flex-wrap items-end justify-between gap-4 w-full border-b-[3px] pb-2 mb-8" style={{ borderColor: '#F07167', WebkitPrintColorAdjust: 'exact' }}>
             <div className="shrink-0">
               <SectionHeader title={getTranslatedModuleTitle("🛠️ 語法診斷室", settings.translationLanguage)} color="#D95A50" border="none" layoutSpacing={layoutSpacing} layoutTitleSize={layoutTitleSize} />
